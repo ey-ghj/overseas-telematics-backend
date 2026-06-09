@@ -1,0 +1,31 @@
+[Unit]
+Description=Overseas Telematics Backend Service
+After=network.target
+
+[Service]
+Type=simple
+User=telematics
+Group=telematics
+WorkingDirectory=/opt/overseas-telematics-backend
+Environment="PATH=/opt/overseas-telematics-backend/venv/bin"
+EnvironmentFile=/opt/overseas-telematics-backend/.env
+
+# Start command
+ExecStart=/opt/overseas-telematics-backend/venv/bin/gunicorn app.main:app \
+    -w 4 \
+    -k uvicorn.workers.UvicornWorker \
+    -b 0.0.0.0:8000 \
+    --access-logfile /var/log/telematics/access.log \
+    --error-logfile /var/log/telematics/error.log \
+    --log-level info
+
+# Restart configuration
+Restart=always
+RestartSec=10
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
