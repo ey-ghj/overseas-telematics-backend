@@ -12,6 +12,10 @@ from app.core.database import get_async_session
 from app.core.response import success_response, no_data_response
 from app.core.config import settings
 from app.models import MetricSnapshot, DataSource, DashboardCache
+from app.services.dashboard_aggregate_service import (
+    build_dashboard_data,
+    VALID_SCOPES,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -366,4 +370,37 @@ async def get_alerts(
     return success_response(
         data=alert_list,
         source="alert_event",
+    )
+
+
+@router.get("/{scope}")
+async def get_dashboard_by_scope(
+    scope: str,
+    db: AsyncSession = Depends(get_async_session),
+):
+    """
+    Aggregated dashboard payload for the Vue frontend.
+
+    Returns the full `DashboardData` structure (camelCase) for a given scope:
+    one of `global`, `uk`, `europe`. Real metrics/alerts are overlaid on top
+    of a stable baseline when available; otherwise the baseline is returned
+    with `data_status = "fallback"` so the dashboard always renders.
+
+    NOTE: This route is declared last so the explicit endpoints above
+    (/overview, /trends, /map, /market-ranking, /alerts) take precedence.
+    """
+    if scope not in VALID_SCOPES:
+        return no_data_response(
+            reason="error",
+            source="dashboard_aggregate",
+        )
+
+    data = await build_dashboard_data(db, scope)
+    data_status = data.pop("_data_status", "fallback")
+
+    return success_response(
+        data=data,
+        source="dashboard_aggregate",
+        data_status=data_status,
+        is_stale=(data_status == "fallback"),
     )

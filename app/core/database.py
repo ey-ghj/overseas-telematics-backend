@@ -2,13 +2,17 @@
 Database configuration and session management.
 """
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.orm import declarative_base
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from typing import AsyncGenerator
 import logging
 
 from app.core.config import settings
+# Single shared declarative Base. Models register against this same Base
+# (see app/models/base.py), so metadata.create_all actually creates the
+# model tables. Previously database.py declared its own Base, which meant
+# create_all() created nothing.
+from app.models.base import Base
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +45,7 @@ sync_session_factory = sessionmaker(
     autoflush=False,
 )
 
-# Base class for models
-Base = declarative_base()
+# Base class for models is imported above from app.models.base.
 
 
 async def get_async_session() -> AsyncGenerator[AsyncSession, None]:

@@ -55,7 +55,7 @@ class AlertService:
             status="active",
             first_seen_at=datetime.utcnow(),
             last_seen_at=datetime.utcnow(),
-            metadata=json.dumps(metadata) if metadata else None,
+            alert_metadata=json.dumps(metadata) if metadata else None,
         )
         
         self.db.add(alert)

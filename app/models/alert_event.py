@@ -24,7 +24,9 @@ class AlertEvent(BaseModel):
     resolved_by = Column(String(100), nullable=True, comment="Who resolved the alert")
     resolution_note = Column(Text, nullable=True, comment="Resolution note")
     occurrence_count = Column(Integer, default=1, comment="Number of times this alert occurred")
-    metadata = Column(Text, nullable=True, comment="Additional JSON metadata")
+    # NOTE: attribute renamed to `alert_metadata` because `metadata` is reserved
+    # by the SQLAlchemy Declarative API; the DB column stays "metadata".
+    alert_metadata = Column("metadata", Text, nullable=True, comment="Additional JSON metadata")
     
     def __repr__(self):
         return f"<AlertEvent(id={self.id}, level={self.alert_level}, title={self.title}, status={self.status})>"
